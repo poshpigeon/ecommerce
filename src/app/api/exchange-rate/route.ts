@@ -1,8 +1,18 @@
 import { NextResponse } from 'next/server';
+import { rateLimit } from '@/shared/lib/rateLimit';
 
 const FALLBACK_MYR_RATE = 0.053;
 
-export async function GET() {
+export async function GET(request: Request) {
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || 'anonymous';
+  const limitCheck = rateLimit(ip, 'exchange-rate', 30, 60000);
+  if (!limitCheck.success) {
+    return NextResponse.json(
+      { success: false, error: 'Too many requests' },
+      { status: 429 }
+    );
+  }
+
   const apiKey = process.env.EXCHANGERATE_API_KEY;
 
   if (!apiKey) {

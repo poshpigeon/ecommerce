@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
@@ -20,6 +21,11 @@ const nextConfig = {
         // Apply security headers to all routes
         source: '/:path*',
         headers: [
+          {
+            // Disable DNS prefetching to protect user privacy or enable explicitly
+            key: 'X-DNS-Prefetch-Control',
+            value: 'on',
+          },
           {
             // Prevent frame embedding / clickjacking
             key: 'X-Frame-Options',
@@ -44,6 +50,16 @@ const nextConfig = {
             // Force HTTPS for 1 year with subdomains included
             key: 'Strict-Transport-Security',
             value: 'max-age=31536000; includeSubDomains; preload',
+          },
+          {
+            // Protect window context between origins while allowing payment/auth popups
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin-allow-popups',
+          },
+          {
+            // Restrict Flash and Acrobat Adobe cross-domain policies
+            key: 'X-Permitted-Cross-Domain-Policies',
+            value: 'none',
           },
           {
             // Prevent XSS attacks with Content-Security-Policy

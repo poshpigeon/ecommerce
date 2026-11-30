@@ -2,11 +2,19 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { writeClient } from '@/shared/lib/sanity';
 import { withAuth } from '@workos-inc/authkit-nextjs';
-
+import { rateLimit } from '@/shared/lib/rateLimit';
 
 // Verify Razorpay payment signature and confirm the order
 export async function POST(request) {
   try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || 'anonymous';
+    const limitCheck = rateLimit(ip, 'verify-payment', 15, 60000);
+    if (!limitCheck.success) {
+      return NextResponse.json(
+        { success: false, error: 'Too many verification attempts. Please wait a minute.' },
+        { status: 429 }
+      );
+    }
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, sanityOrderId } = await request.json();
 
     if (!sanityOrderId) {

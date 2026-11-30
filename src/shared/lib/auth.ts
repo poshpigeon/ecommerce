@@ -2,6 +2,7 @@ import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { writeClient } from '@/shared/lib/sanity';
+import { rateLimit } from '@/shared/lib/rateLimit';
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -16,11 +17,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null;
         }
 
+        const normalizedEmail = (credentials.email as string).trim().toLowerCase();
+
+        // Rate limit login attempts to prevent brute-force attacks (5 attempts per 5 minutes per email)
+        const limitCheck = rateLimit(normalizedEmail, 'admin-login', 5, 300000);
+        if (!limitCheck.success) {
+          console.warn(`[Security Alert] Rate limit exceeded for admin login attempt on email: ${normalizedEmail}`);
+          return null;
+        }
+
         try {
           // Query Sanity for the admin user
           const admin = await writeClient.fetch(`
             *[_type == "adminUser" && email == $email][0]
-          `, { email: credentials.email as string });
+          `, { email: normalizedEmail });
 
           if (!admin) {
             return null;

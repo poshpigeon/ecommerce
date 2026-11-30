@@ -4,8 +4,8 @@ import { NextRequest, NextResponse, NextFetchEvent } from 'next/server';
 export default async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
-  // Protect /admin routes (except /admin/login)
-  if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
+  // Protect /admin routes (except /admin/login) and /studio routes
+  if ((pathname.startsWith('/admin') && pathname !== '/admin/login') || pathname.startsWith('/studio')) {
     const sessionToken =
       request.cookies.get('__Secure-authjs.session-token')?.value ||
       request.cookies.get('authjs.session-token')?.value ||

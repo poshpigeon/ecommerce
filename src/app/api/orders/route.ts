@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withAuth } from '@workos-inc/authkit-nextjs';
 import { rateLimit } from '@/shared/lib/rateLimit';
+import { sanitizeText, sanitizeEmail, sanitizePhone } from '@/shared/lib/sanitize';
 import { generateOrderId, razorpay } from '@/shared/lib/razorpay';
 import { orderService } from '@/domains/orders/services/order.service';
 import { checkoutService } from '@/domains/orders/services/checkout.service';
@@ -59,10 +60,32 @@ export async function POST(request) {
       currency = 'INR',
     } = body;
 
-    // Validate required fields
-    if (!name || !email || !phone || !address || !items || !Array.isArray(items) || items.length === 0) {
+    // Validate and sanitize required fields
+    const safeEmail = sanitizeEmail(email);
+    if (!safeEmail) {
+      return NextResponse.json(
+        { success: false, error: 'A valid email address is required' },
+        { status: 400 }
+      );
+    }
+
+    const safeName = sanitizeText(name, 100);
+    const safePhone = sanitizePhone(phone);
+    const safeAddress = sanitizeText(address, 250);
+    const safeCity = sanitizeText(city, 100);
+    const safeState = sanitizeText(state, 100);
+    const safePincode = sanitizeText(pincode, 20);
+
+    if (!safeName || !safePhone || !safeAddress || !items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
         { success: false, error: 'Missing required order details' },
+        { status: 400 }
+      );
+    }
+
+    if (items.length > 50) {
+      return NextResponse.json(
+        { success: false, error: 'Cart size limit exceeded (maximum 50 items)' },
         { status: 400 }
       );
     }
@@ -176,11 +199,11 @@ export async function POST(request) {
       _type: 'order',
       orderId,
       customer: {
-        name,
-        email,
-        phone,
+        name: safeName,
+        email: safeEmail,
+        phone: safePhone,
       },
-      shippingAddress: `${address}, ${city}, ${state} - ${pincode}`,
+      shippingAddress: `${safeAddress}, ${safeCity}, ${safeState} - ${safePincode}`,
       items: lines.map((line, index) => ({
         _key: `item_${index}`,
         product: { _type: 'reference', _ref: line._id },
@@ -298,6 +321,15 @@ export async function POST(request) {
 // GET - Fetch orders or track specific order
 export async function GET(request) {
   try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || 'anonymous';
+    const limitCheck = rateLimit(ip, 'fetch-orders', 30, 60000); // 30 queries per minute per IP
+    if (!limitCheck.success) {
+      return NextResponse.json(
+        { success: false, error: 'Too many requests. Please wait a moment and try again.' },
+        { status: 429 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const orderId = searchParams.get('orderId')?.trim();
     const email = searchParams.get('email')?.trim().toLowerCase();

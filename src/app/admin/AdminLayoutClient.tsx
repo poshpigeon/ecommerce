@@ -33,16 +33,16 @@ function AdminLayoutInner({ children }) {
   }, [pathname]);
 
   useEffect(() => {
-    if (status === 'unauthenticated' && pathname !== '/admin/login') {
+    if ((status === 'unauthenticated' || (status === 'authenticated' && (session?.user as any)?.role !== 'admin')) && pathname !== '/admin/login') {
       router.push('/admin/login');
     }
-  }, [status, pathname, router]);
+  }, [status, session, pathname, router]);
 
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
 
-  if (status === 'loading') {
+  if (status === 'loading' || (session?.user as any)?.role !== 'admin') {
     return (
       <div suppressHydrationWarning className="flex min-h-screen bg-white">
         <aside className="hidden md:block w-64 border-r border-zinc-100 p-8 space-y-8">
