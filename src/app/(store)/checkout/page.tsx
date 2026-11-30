@@ -151,6 +151,41 @@ export default function CheckoutPage() {
     }
   };
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validateField = (name: string, value: string) => {
+    let err = '';
+    const trimmed = (value || '').trim();
+
+    if (!trimmed) {
+      err = 'Required field';
+    } else if (name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      err = 'Please enter a valid email address';
+    } else if (name === 'phone' && !/^\d{10}$/.test(trimmed.replace(/\D/g, ''))) {
+      err = 'Phone must be exactly 10 digits';
+    } else if (name === 'pincode' && !/^\d{6}$/.test(trimmed.replace(/\D/g, ''))) {
+      err = 'Pincode must be 6 digits';
+    } else if (name === 'address' && trimmed.length < 5) {
+      err = 'Please provide building and street details';
+    }
+
+    setErrors(prev => {
+      if (err) {
+        return { ...prev, [name]: err };
+      }
+      const rest = { ...prev };
+      delete rest[name];
+      return rest;
+    });
+
+    return !err;
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    validateField(name, value);
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => {
@@ -158,9 +193,11 @@ export default function CheckoutPage() {
       localStorage.setItem('userAddress', JSON.stringify(updated));
       return updated;
     });
-  };
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
+    if (errors[name]) {
+      validateField(name, value);
+    }
+  };
 
   const validateStep = (currentStep: number) => {
     const newErrors: Record<string, string> = {};
@@ -169,25 +206,29 @@ export default function CheckoutPage() {
     if (currentStep === 2) {
       const required = ['name', 'email', 'phone', 'address', 'city', 'state', 'pincode'];
       required.forEach(field => {
-        if (!formData[field] || !formData[field].trim()) {
+        const val = (formData[field] || '').trim();
+        if (!val) {
           newErrors[field] = 'Required field';
         }
       });
 
-      if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
-        newErrors.email = 'Invalid email address';
+      if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+        newErrors.email = 'Please enter a valid email address';
       }
-      if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
-        newErrors.phone = 'Must be exactly 10 digits';
+      if (formData.phone && !/^\d{10}$/.test(formData.phone.replace(/\D/g, ''))) {
+        newErrors.phone = 'Phone must be exactly 10 digits';
       }
-      if (formData.pincode && !/^\d{6}$/.test(formData.pincode)) {
-        newErrors.pincode = 'Must be 6 digits';
+      if (formData.pincode && !/^\d{6}$/.test(formData.pincode.replace(/\D/g, ''))) {
+        newErrors.pincode = 'Pincode must be 6 digits';
+      }
+      if (formData.address && formData.address.trim().length < 5) {
+        newErrors.address = 'Please provide building and street details';
       }
     }
 
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) {
-      showToast('Please correct the errors in the form', 'error');
+      showToast('Please correct the highlighted errors in the form', 'error');
       return false;
     }
     return true;
@@ -436,6 +477,7 @@ export default function CheckoutPage() {
                         name="name" 
                         value={formData.name} 
                         onChange={handleChange} 
+                        onBlur={handleBlur}
                         placeholder="John Doe" 
                         error={errors.name}
                       />
@@ -445,6 +487,7 @@ export default function CheckoutPage() {
                         name="email" 
                         value={formData.email} 
                         onChange={handleChange} 
+                        onBlur={handleBlur}
                         placeholder="john@example.com" 
                         error={errors.email}
                       />
@@ -455,6 +498,7 @@ export default function CheckoutPage() {
                           name="phone" 
                           value={formData.phone} 
                           onChange={handleChange} 
+                          onBlur={handleBlur}
                           placeholder="10-digit mobile number" 
                           error={errors.phone}
                         />
@@ -497,6 +541,7 @@ export default function CheckoutPage() {
                           name="address"
                           value={formData.address}
                           onChange={handleChange}
+                          onBlur={handleBlur}
                           className={`w-full border px-6 py-4 bg-white/80 rounded-[2rem] text-sm font-medium focus:border-onyx focus:ring-0 outline-none transition-all duration-300 min-h-[140px] resize-none shadow-sm focus:shadow-md ${
                             errors.address ? 'border-red-500' : 'border-onyx/10'
                           }`}
@@ -504,10 +549,10 @@ export default function CheckoutPage() {
                         />
                         {errors.address && <p className="text-xs text-red-600 font-bold ml-1">{errors.address}</p>}
                       </div>
-                      <Input label="City" name="city" value={formData.city} onChange={handleChange} placeholder="City" error={errors.city} />
-                      <Input label="State" name="state" value={formData.state} onChange={handleChange} placeholder="State" error={errors.state} />
+                      <Input label="City" name="city" value={formData.city} onChange={handleChange} onBlur={handleBlur} placeholder="City" error={errors.city} />
+                      <Input label="State" name="state" value={formData.state} onChange={handleChange} onBlur={handleBlur} placeholder="State" error={errors.state} />
                       <div className="md:col-span-2">
-                        <Input label="Postal Code" name="pincode" value={formData.pincode} onChange={handleChange} placeholder="6-digit PIN" error={errors.pincode} />
+                        <Input label="Postal Code" name="pincode" value={formData.pincode} onChange={handleChange} onBlur={handleBlur} placeholder="6-digit PIN" error={errors.pincode} />
                       </div>
                     </div>
                     

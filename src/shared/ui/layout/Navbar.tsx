@@ -260,8 +260,8 @@ export default function Navbar({ user, signInUrl }) {
           {/* Right: Actions (Search, Account, Cart) */}
           <div className="flex items-center gap-3">
             
-            {/* Compact Search Bar */}
-            <form onSubmit={handleSearchSubmit} className="hidden md:flex items-center relative w-40 xl:w-52">
+            {/* Compact Search Bar & Command Palette Shortcut */}
+            <form onSubmit={handleSearchSubmit} className="hidden md:flex items-center relative w-44 xl:w-56">
               <button type="submit" className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-black transition-colors bg-transparent border-none p-0 cursor-pointer">
                 <Search className="w-3.5 h-3.5" />
               </button>
@@ -270,8 +270,18 @@ export default function Navbar({ user, signInUrl }) {
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-8 pl-9 pr-3 rounded-full border border-zinc-200/80 bg-white/70 focus:bg-white focus:outline-none focus:ring-1 focus:ring-black text-[10px] font-medium text-black transition-all"
+                className="w-full h-8 pl-9 pr-14 rounded-full border border-zinc-200/80 bg-white/70 focus:bg-white focus:outline-none focus:ring-1 focus:ring-black text-[10px] font-medium text-black transition-all"
               />
+              <button
+                type="button"
+                onClick={() => {
+                  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }));
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-500 text-[8px] font-mono font-bold transition-colors cursor-pointer border border-zinc-200"
+                title="Command Palette (Cmd+K / Ctrl+K)"
+              >
+                ⌘K
+              </button>
             </form>
 
             {/* Profile Dropdown */}

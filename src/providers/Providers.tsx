@@ -7,6 +7,7 @@ import { CouponProvider } from '@/hooks/useCoupon';
 import { WishlistProvider } from '@/hooks/useWishlist';
 import { RecentlyViewedProvider } from '@/hooks/useRecentlyViewed';
 import { ToastProvider } from '@/shared/ui/Toast';
+import CommandPalette from '@/shared/ui/CommandPalette';
 
 export function Providers({ children }) {
   return (
@@ -17,6 +18,7 @@ export function Providers({ children }) {
             <CouponProvider>
               <WishlistProvider>
                 <RecentlyViewedProvider>
+                  <CommandPalette />
                   {children}
                 </RecentlyViewedProvider>
               </WishlistProvider>

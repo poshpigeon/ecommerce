@@ -6,13 +6,15 @@ import { useCart } from '@/hooks/useCart';
 import Container from '@/shared/ui/layout/Container';
 import Button from '@/shared/ui/Button';
 import Skeleton from '@/shared/ui/Skeleton';
+import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import { useCurrency } from '@/providers/CurrencyProvider';
 import { useCoupon } from '@/hooks/useCoupon';
 import { calculateTotals, FREE_DELIVERY_THRESHOLD } from '@/domains/coupons/lib/discount';
 
 export default function CartPage() {
-  const { cartItems, removeFromCart, updateQuantity, getCartCount, isLoaded } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, getCartCount, isLoaded, clearCart } = useCart();
   const { formatPrice } = useCurrency();
+  const [isClearCartOpen, setIsClearCartOpen] = useState(false);
   const {
     applied,
     isApplied,
@@ -127,9 +129,19 @@ export default function CartPage() {
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-onyx leading-none">
                 Your Cart
               </h1>
-              <span className="technical text-[10px] sm:text-xs uppercase tracking-wider text-onyx/50 font-bold block mt-1">
-                {getCartCount()} {getCartCount() === 1 ? 'Item' : 'Items'} selected
-              </span>
+              <div className="flex items-center gap-3 mt-1">
+                <span className="technical text-[10px] sm:text-xs uppercase tracking-wider text-onyx/50 font-bold block">
+                  {getCartCount()} {getCartCount() === 1 ? 'Item' : 'Items'} selected
+                </span>
+                <span className="text-onyx/20 text-xs">&bull;</span>
+                <button
+                  type="button"
+                  onClick={() => setIsClearCartOpen(true)}
+                  className="text-[11px] font-bold text-red-600/70 hover:text-red-700 underline transition-colors cursor-pointer"
+                >
+                  Clear Bag
+                </button>
+              </div>
             </div>
 
             {/* Micro Trust Badge */}
@@ -550,6 +562,20 @@ export default function CartPage() {
           </Link>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={isClearCartOpen}
+        title="Clear your shopping bag?"
+        description="All items in your bag will be removed. You can always browse and add them again from the shop."
+        confirmLabel="Clear Bag"
+        cancelLabel="Keep Items"
+        variant="danger"
+        onConfirm={() => {
+          clearCart();
+          setIsClearCartOpen(false);
+        }}
+        onClose={() => setIsClearCartOpen(false)}
+      />
     </div>
   );
 }
