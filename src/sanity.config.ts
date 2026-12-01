@@ -5,7 +5,7 @@ import { deskStructure } from './sanity/deskStructure';
 import { BulkUploadTool } from './sanity/components/BulkUploadTool';
 
 export default defineConfig({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   title: 'E-Commerce Store',
   apiVersion: '2024-01-01',
