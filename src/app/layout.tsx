@@ -69,30 +69,33 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
+      <head suppressHydrationWarning>
         <script
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
-                function cleanExtensionAttrs(node) {
-                  if (node.nodeType === 1) {
-                    if (node.hasAttribute('bis_skin_checked')) node.removeAttribute('bis_skin_checked');
-                    for (var i = 0; i < node.children.length; i++) {
-                      cleanExtensionAttrs(node.children[i]);
-                    }
+                var extAttrs = ['bis_skin_checked', 'bis_use', 'rtrvr-ls'];
+                function cleanNode(node) {
+                  if (!node || node.nodeType !== 1) return;
+                  for (var a = 0; a < extAttrs.length; a++) {
+                    if (node.hasAttribute(extAttrs[a])) node.removeAttribute(extAttrs[a]);
+                  }
+                  for (var i = 0; i < node.children.length; i++) {
+                    cleanNode(node.children[i]);
                   }
                 }
                 if (typeof window !== 'undefined') {
-                  document.addEventListener('DOMContentLoaded', function() { cleanExtensionAttrs(document.body); });
+                  cleanNode(document.documentElement);
+                  document.addEventListener('DOMContentLoaded', function() { cleanNode(document.documentElement); });
                   var observer = new MutationObserver(function(mutations) {
                     mutations.forEach(function(mutation) {
-                      if (mutation.type === 'attributes') {
-                        if (mutation.attributeName === 'bis_skin_checked') mutation.target.removeAttribute('bis_skin_checked');
-                        if (mutation.attributeName === 'bis_use') mutation.target.removeAttribute('bis_use');
+                      if (mutation.type === 'attributes' && extAttrs.indexOf(mutation.attributeName) !== -1) {
+                        mutation.target.removeAttribute(mutation.attributeName);
                       }
                     });
                   });
-                  observer.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['bis_skin_checked', 'bis_use'] });
+                  observer.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: extAttrs });
                 }
               })();
             `,
@@ -100,9 +103,13 @@ export default function RootLayout({ children }) {
         />
         <JsonLd data={organizationSchema()} />
         <JsonLd data={websiteSchema()} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;400;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" suppressHydrationWarning />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" suppressHydrationWarning />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap"
+          rel="stylesheet"
+          suppressHydrationWarning
+        />
       </head>
       <body className="antialiased bg-bone" suppressHydrationWarning>
         <Providers>

@@ -37,7 +37,7 @@ export default function Footer() {
           </div>
 
           {/* Links: Compact Mobile-Friendly Grid */}
-          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8 md:gap-8 pt-4 md:pt-0">
+          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8 pt-4 md:pt-0">
             {[
               {
                 title: 'Shop',
@@ -49,12 +49,21 @@ export default function Footer() {
                 ],
               },
               {
-                title: 'Policy',
+                title: 'Legal',
                 links: [
-                  { name: 'Privacy Policy', href: '/privacy-policy' },
                   { name: 'Terms & Conditions', href: '/terms-and-conditions' },
-                  { name: 'Returns & Refunds', href: '/refund-policy' },
-                  { name: 'Shipping Policy', href: '/shipping-policy' },
+                  { name: 'Privacy Policy', href: '/privacy-policy' },
+                  { name: 'Payment Policy', href: '/payment-policy' },
+                  { name: 'Cookie Policy', href: '/cookie-policy' },
+                ],
+              },
+              {
+                title: 'Policies',
+                links: [
+                  { name: 'Return & Refund', href: '/refund-policy' },
+                  { name: 'Exchange Policy', href: '/exchange-policy' },
+                  { name: 'Shipping & Delivery', href: '/shipping-policy' },
+                  { name: 'Cancellation Policy', href: '/cancellation-policy' },
                 ],
               },
               {

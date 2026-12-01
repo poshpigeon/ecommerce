@@ -11,6 +11,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: baseUrl, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
     { url: siteUrl('/shop'), lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: siteUrl('/about'), lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    { url: siteUrl('/contact'), lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    { url: siteUrl('/orders'), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: siteUrl('/terms-and-conditions'), lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
+    { url: siteUrl('/privacy-policy'), lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
+    { url: siteUrl('/refund-policy'), lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
+    { url: siteUrl('/shipping-policy'), lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
+    { url: siteUrl('/cancellation-policy'), lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
+    { url: siteUrl('/payment-policy'), lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
+    { url: siteUrl('/exchange-policy'), lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
+    { url: siteUrl('/cookie-policy'), lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
   ];
 
   // Category pages (query-param URLs are included for Google)

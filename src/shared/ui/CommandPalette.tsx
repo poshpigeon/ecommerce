@@ -135,6 +135,42 @@ const COMMAND_ITEMS: CommandItem[] = [
     icon: FileText,
     keywords: ['contact', 'support', 'help', 'whatsapp', 'phone'],
   },
+  {
+    id: 'policy-terms',
+    title: 'Terms & Conditions',
+    subtitle: 'Website usage rules, pricing, and merchant terms',
+    section: 'Store Navigation',
+    href: '/terms-and-conditions',
+    icon: FileText,
+    keywords: ['terms', 'conditions', 'legal', 'policy'],
+  },
+  {
+    id: 'policy-privacy',
+    title: 'Privacy & Cookie Policies',
+    subtitle: 'How customer personal data & cookies are protected',
+    section: 'Store Navigation',
+    href: '/privacy-policy',
+    icon: Shield,
+    keywords: ['privacy', 'cookie', 'data', 'policy'],
+  },
+  {
+    id: 'policy-returns',
+    title: 'Returns, Exchanges & Cancellations',
+    subtitle: '7-day returns, size exchanges, and Razorpay refunds',
+    section: 'Store Navigation',
+    href: '/refund-policy',
+    icon: FileText,
+    keywords: ['return', 'refund', 'exchange', 'cancel', 'cancellation'],
+  },
+  {
+    id: 'policy-shipping-payment',
+    title: 'Shipping & Payment Policies',
+    subtitle: 'Delivery fees, tracking, UPI/Cards/COD & security',
+    section: 'Store Navigation',
+    href: '/shipping-policy',
+    icon: Package,
+    keywords: ['shipping', 'delivery', 'payment', 'cod', 'razorpay'],
+  },
 
   // Admin & Management
   {
